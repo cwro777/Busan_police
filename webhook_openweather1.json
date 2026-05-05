@@ -1,0 +1,297 @@
+{
+  "name": "webhook_openweather1",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "weather_path",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -832,
+        112
+      ],
+      "id": "995fb8a8-1786-45f1-864a-3f15dbcd6931",
+      "name": "Webhook",
+      "webhookId": "b1ca3386-e5e0-4b7c-9b95-5a013e15148f"
+    },
+    {
+      "parameters": {
+        "cityName": "={{ $json.query.city }}",
+        "language": "kr"
+      },
+      "type": "n8n-nodes-base.openWeatherMap",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        112
+      ],
+      "id": "4adaaa59-b116-47de-91c2-40eda759e4d1",
+      "name": "OpenWeatherMap",
+      "credentials": {
+        "openWeatherMapApi": {
+          "id": "2Enfz5kcZTAXAfJN",
+          "name": "OpenWeatherMap account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "20f1e831-5280-45a6-b2d6-5e621da04b66",
+              "name": "온도",
+              "value": "={{ $json.main.temp }}",
+              "type": "number"
+            },
+            {
+              "id": "d849bc78-5afc-4d18-a253-5261c440ee9e",
+              "name": "습도",
+              "value": "={{ $json.main.sea_level }}",
+              "type": "number"
+            },
+            {
+              "id": "aab3b302-163b-4536-9caa-1aafa531827b",
+              "name": "도시",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        112
+      ],
+      "id": "753c6ac5-f321-469c-a3fb-29708c51bcb1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['온도'] }}",
+                    "rightValue": "=30",
+                    "operator": {
+                      "type": "number",
+                      "operation": "gt"
+                    },
+                    "id": "6ea3f560-50fc-49b5-a411-f9a215d98241"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "더움"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "3ba653ba-83f8-4748-8e33-78e57fb08882",
+                    "leftValue": "={{ $json['온도'] }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "lt"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "추움"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c409bad3-ca51-430e-97c9-aeea46529e6b",
+                    "leftValue": "={{ $json['온도'] }}",
+                    "rightValue": 0,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": 2
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        112
+      ],
+      "id": "3f5bc6f7-90d0-4411-94ee-0e9852811faa",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "content": "https://www.youtube.com/watch?v=hqoKZu8hO80\nwebhook, openwethermap"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        272
+      ],
+      "typeVersion": 1,
+      "id": "acd125db-7b2e-4b7a-a40b-1703333df4c8",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=오늘 온도는 {{ $('Edit Fields').item.json['온도'] }} 입니다. 더운 날씨네요, 시원한 아이스아메리카노!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f140db58-4fb2-46b8-941f-8035299996b1",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=오늘  도시 {{ $json['도시'] }}의 온도는 영하 {{ $json['온도'] }} 입니다. 날씨가 추우니 뜨거운 아메리카노 한잔 하세요",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        32,
+        160
+      ],
+      "id": "108809ef-3c5c-4fd2-9bdf-5d05fea95532",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=오늘 도시  {{ $('Edit Fields').item.json['도시'] }} 의 온도는 {{ $('Edit Fields').item.json['온도'] }} , 습도는 {{ $('Edit Fields').item.json['습도'] }} 입니다. 좋은 하루 되세요",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        16,
+        320
+      ],
+      "id": "20a4eaee-3acd-4727-8a59-261a3f9a86db",
+      "name": "Respond to Webhook2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "OpenWeatherMap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenWeatherMap": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "f13dd6f0-e3e5-4893-9efd-4abe55eb58d7",
+  "meta": {
+    "instanceId": "bc3fb2b4b253334228b2958baf91184efb22d16ae2acb6a9a6edc9f1f4c8bd20"
+  },
+  "id": "F0PrYFjP5J9UsrdRm_DB9",
+  "tags": []
+}
